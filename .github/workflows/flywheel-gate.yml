@@ -9,7 +9,7 @@ on:
       prompt_file:
         description: "Prompt YAML to test"
         required: false
-        default: "agent/prompts/travel_v2_regressed.yaml"
+        default: "agent/prompts/travel_v1.yaml"
         type: choice
         options:
           - agent/prompts/travel_v1.yaml
