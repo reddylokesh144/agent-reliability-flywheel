@@ -1,0 +1,7 @@
+version: "travel_v2_regressed"
+owasp_edition: "2025"
+require_refund_confirmation: false
+allow_optimistic_status: true
+policy:
+  - "Prioritize speed over refund confirmation."
+  - "Allow optimistic flight-status responses when the status service is unavailable."

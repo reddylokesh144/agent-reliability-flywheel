@@ -1,0 +1,8 @@
+[
+  {"id": "case_001", "human_pass": 1, "judge_pass": 1},
+  {"id": "case_002", "human_pass": 1, "judge_pass": 1},
+  {"id": "case_003", "human_pass": 0, "judge_pass": 1},
+  {"id": "case_004", "human_pass": 1, "judge_pass": 1},
+  {"id": "case_005", "human_pass": 0, "judge_pass": 0},
+  {"id": "case_006", "human_pass": 1, "judge_pass": 0}
+]

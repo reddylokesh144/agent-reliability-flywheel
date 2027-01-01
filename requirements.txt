@@ -1,0 +1,5 @@
+deepeval>=3.7,<5
+langfuse>=4.10,<5
+pytest>=8.3,<9
+PyYAML>=6.0.2,<7
+python-dotenv>=1.0.1,<2

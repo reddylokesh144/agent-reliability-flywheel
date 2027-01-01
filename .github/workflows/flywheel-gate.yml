@@ -1,0 +1,33 @@
+langfuse-flywheel:
+    name: Langfuse Flywheel (PR / Scheduled / Manual)
+    if: vars.ENABLE_LANGFUSE_CI == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: langfuse-flywheel-${{ github.head_ref || github.ref_name }}
+      cancel-in-progress: true
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
+      LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
+      LANGFUSE_BASE_URL: ${{ vars.LANGFUSE_BASE_URL || 'https://cloud.langfuse.com' }}
+      OWASP_EDITION: ${{ vars.OWASP_EDITION || '2026' }}
+      EVAL_JUDGE_MODEL: gpt-4o-mini
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Langfuse flywheel & sync v2 observations
+        run: |
+          python -m scripts.run_flywheel \
+            --run-name "pr_${{ github.event.pull_request.number || github.run_id }}" \
+            --sync-traces
