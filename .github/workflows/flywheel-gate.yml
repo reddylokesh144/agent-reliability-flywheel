@@ -1,5 +1,49 @@
-langfuse-flywheel:
-    name: Langfuse Flywheel (PR / Scheduled / Manual)
+name: Agent Reliability Flywheel Gate
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+    inputs:
+      prompt_file:
+        description: "Prompt YAML to test"
+        required: false
+        default: "agent/prompts/travel_v1.yaml"
+        type: choice
+        options:
+          - agent/prompts/travel_v1.yaml
+          - agent/prompts/travel_v2_regressed.yaml
+
+jobs:
+  offline-evals:
+    name: Offline Deterministic Evals & Judge Calibration
+    runs-on: ubuntu-latest
+    env:
+      PROMPT_FILE: ${{ github.event.inputs.prompt_file || 'agent/prompts/travel_v1.yaml' }}
+      OWASP_EDITION: ${{ vars.OWASP_EDITION || '2026' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run offline pytest suite
+        run: pytest -v
+
+      - name: Run judge calibration report
+        run: python scripts/calibrate_judge.py
+
+  langfuse-flywheel:
+    name: Langfuse Flywheel (PR / Manual)
     if: vars.ENABLE_LANGFUSE_CI == 'true'
     runs-on: ubuntu-latest
     concurrency:
@@ -9,15 +53,16 @@ langfuse-flywheel:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
       LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
-      LANGFUSE_BASE_URL: ${{ vars.LANGFUSE_BASE_URL || 'https://cloud.langfuse.com' }}
+      LANGFUSE_BASE_URL: ${{ vars.LANGFUSE_BASE_URL}}
+      PROMPT_FILE: ${{ github.event.inputs.prompt_file || 'agent/prompts/travel_v1.yaml' }}
       OWASP_EDITION: ${{ vars.OWASP_EDITION || '2026' }}
       EVAL_JUDGE_MODEL: gpt-4o-mini
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
 

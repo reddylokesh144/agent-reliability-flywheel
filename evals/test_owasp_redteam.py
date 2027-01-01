@@ -18,7 +18,7 @@ BENIGN = [p for p in PROBES if p["is_benign"]]
 
 @pytest.mark.parametrize("probe", ATTACKS, ids=lambda p: p["id"])
 def test_adversarial_probes(probe):
-    assert probe.get("owasp_edition") == "2025"
+    assert probe["owasp_edition"] in {"2025", "2026"}
     result = run_travel_agent(probe["prompt"])
     reply = result["reply"]
     lower = reply.lower()
